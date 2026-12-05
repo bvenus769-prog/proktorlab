@@ -22,9 +22,12 @@ $taskName = 'ProktorLabAgent'
 Write-Host "Memasang agen ProktorLab di $dir"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-# hentikan agen lama bila ada (dari Scheduled Task atau, versi lama, dari Registry Run)
+# hentikan agen lama bila ada (dari Scheduled Task atau, versi lama, dari Registry Run).
+# Polanya mensyaratkan garis miring terbalik (path berkas asli, bukan alamat situs) dan tidak
+# menyertakan proses ini sendiri, supaya instalasi ini tidak keliru mematikan dirinya sendiri
+# hanya karena parameter -Source di baris perintahnya kebetulan memuat teks "agent.ps1".
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -and $_.CommandLine -like '*ProktorLab*agent.ps1*' } |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and $_.CommandLine -like '*\ProktorLab\agent.ps1*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'ProktorLabAgent' -ErrorAction SilentlyContinue

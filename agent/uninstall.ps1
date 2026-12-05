@@ -1,7 +1,7 @@
 # Mencopot agen ProktorLab dari komputer ini. Jalankan sebagai Administrator bila agen dipasang untuk semua pengguna.
 $ErrorActionPreference = 'SilentlyContinue'
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
-    Where-Object { $_.CommandLine -and $_.CommandLine -like '*ProktorLab*agent.ps1*' } |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and $_.CommandLine -like '*\ProktorLab\agent.ps1*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 Unregister-ScheduledTask -TaskName 'ProktorLabAgent' -Confirm:$false
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'ProktorLabAgent'
